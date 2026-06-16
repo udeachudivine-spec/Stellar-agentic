@@ -42,6 +42,15 @@ jobs:
           NEXT_PUBLIC_HORIZON_URL: https://horizon-testnet.stellar.org
           NEXT_PUBLIC_API_URL: http://localhost:4000
 
+      - name: Install license-checker
+        run: npm install -g license-checker
+
+      - name: Check licenses
+        run: |
+          license-checker --onlyAllow 'MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;CC0-1.0;Unlicense;0BSD' \
+          --excludePackages 'stellar-micropay-frontend@1.0.0' \
+          --summary
+
   # ─── Backend ───────────────────────────────────────────────────────────────
   backend:
     name: Backend (Node.js)
@@ -66,6 +75,48 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Install license-checker
+        run: npm install -g license-checker
+
+      - name: Check licenses
+        run: |
+          license-checker --onlyAllow 'MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;CC0-1.0;Unlicense;0BSD' \
+          --excludePackages 'stellar-micropay-backend@1.0.0' \
+          --summary
+
+  # ─── ZK Proof SDK ──────────────────────────────────────────────────────────
+  zk-sdk:
+    name: ZK Proof SDK (TypeScript)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Install license-checker
+        run: npm install -g license-checker
+
+      - name: Check licenses
+        run: |
+          license-checker --onlyAllow 'MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;CC0-1.0;Unlicense;0BSD' \
+          --excludePackages 'stellar-micropay-zk@1.0.0' \
+          --summary
 
   # ─── Contracts ─────────────────────────────────────────────────────────────
   contracts:
@@ -101,6 +152,12 @@ jobs:
 
       - name: Build WASM
         run: cargo build --target wasm32-unknown-unknown --release
+
+      - name: Install cargo-deny
+        run: cargo install --locked cargo-deny
+
+      - name: Check licenses
+        run: cd ../.. && cargo deny check licenses
 
   # ─── E2E Tests ─────────────────────────────────────────────────────────────
   e2e:
